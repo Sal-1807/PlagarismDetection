@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plagiarism Detection Simulator – DAA Project</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ============================================================
+       HEADER SECTION
+  ============================================================ -->
+  <header class="site-header">
+    <div class="header-glow"></div>
+    <div class="header-content">
+      <div class="header-badge">DAA Real-World Application</div>
+      <h1 class="main-title">
+        <i class="fa-solid fa-shield-halved title-icon"></i>
+        Plagiarism Detection Simulator
+      </h1>
+      <p class="subtitle">Comparative Analysis using KMP &amp; Rabin-Karp Algorithms</p>
+      <p class="description">
+        A Design &amp; Analysis of Algorithms demo showing how string matching algorithms power
+        real-world plagiarism detection systems. Both algorithms run in parallel so you can
+        compare their behaviour, efficiency, and output side-by-side.
+      </p>
+      <!-- Quick stat chips shown in the header -->
+      <div class="header-chips">
+        <span class="chip"><i class="fa-solid fa-bolt"></i> KMP O(n+m)</span>
+        <span class="chip"><i class="fa-solid fa-hashtag"></i> Rabin-Karp O(n+m) avg</span>
+        <span class="chip"><i class="fa-solid fa-code"></i> Pure JavaScript</span>
+        <span class="chip"><i class="fa-solid fa-graduation-cap"></i> DAA Project 2026</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       MAIN APP WRAPPER
+  ============================================================ -->
+  <main class="app-container">
+
+    <!-- ----------------------------------------------------------
+         INPUT SECTION – two side-by-side text panels
+    ---------------------------------------------------------- -->
+    <section class="section input-section">
+      <div class="section-label">
+        <i class="fa-solid fa-file-lines"></i> Step 1 — Enter Documents
+      </div>
+
+      <div class="input-grid">
+        <!-- Document 1 -->
+        <div class="doc-panel glass-card">
+          <div class="doc-header">
+            <span class="doc-badge doc-badge-1">Doc 1</span>
+            <h3>Document 1</h3>
+            <span class="word-count" id="wc1">0 words</span>
+          </div>
+          <textarea
+            id="doc1"
+            class="doc-textarea"
+            placeholder="Paste or type the first document here…"
+            spellcheck="false"
+          ></textarea>
+        </div>
+
+        <!-- VS divider -->
+        <div class="vs-divider">
+          <div class="vs-line"></div>
+          <span class="vs-label">VS</span>
+          <div class="vs-line"></div>
+        </div>
+
+        <!-- Document 2 -->
+        <div class="doc-panel glass-card">
+          <div class="doc-header">
+            <span class="doc-badge doc-badge-2">Doc 2</span>
+            <h3>Document 2</h3>
+            <span class="word-count" id="wc2">0 words</span>
+          </div>
+          <textarea
+            id="doc2"
+            class="doc-textarea"
+            placeholder="Paste or type the second document here…"
+            spellcheck="false"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Action buttons below the text areas -->
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btnDemo">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Load Demo Text
+        </button>
+        <button class="btn btn-danger" id="btnClear">
+          <i class="fa-solid fa-trash-can"></i> Clear All
+        </button>
+      </div>
+    </section>
+
+    <!-- ----------------------------------------------------------
+         ANALYZE BUTTON SECTION
+    ---------------------------------------------------------- -->
+    <section class="section analyze-section">
+      <button class="btn-analyze" id="btnAnalyze">
+        <span class="analyze-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+        <span class="analyze-text">Check Similarity</span>
+        <span class="analyze-sub">Run KMP &amp; Rabin-Karp Analysis</span>
+        <div class="btn-glow-ring"></div>
+      </button>
+    </section>
+
+    <!-- ----------------------------------------------------------
+         SCANNING / LOADING ANIMATION (hidden until analysis runs)
+    ---------------------------------------------------------- -->
+    <section class="section scanning-section" id="scanningSection" style="display:none;">
+      <div class="glass-card scanning-card">
+        <div class="scanner-header">
+          <i class="fa-solid fa-satellite-dish pulse-icon"></i>
+          <span>Analyzing Documents…</span>
+        </div>
+        <div class="scan-bars">
+          <div class="scan-bar" id="sb1"></div>
+          <div class="scan-bar" id="sb2"></div>
+          <div class="scan-bar" id="sb3"></div>
+        </div>
+        <div class="scan-status" id="scanStatus">Initializing algorithms…</div>
+        <div class="scan-progress-wrap">
+          <div class="scan-progress-bar" id="scanProgressBar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ----------------------------------------------------------
+         RESULTS AREA (hidden until analysis completes)
+    ---------------------------------------------------------- -->
+    <div id="resultsArea" style="display:none;">
+
+      <!-- ........................................................
+           OVERALL RESULT CARD
+      ........................................................ -->
+      <section class="section">
+        <div class="section-label">
+          <i class="fa-solid fa-chart-pie"></i> Overall Similarity Result
+        </div>
+        <div class="glass-card result-overview-card">
+          <div class="result-overview-grid">
+            <!-- Big percentage display -->
+            <div class="big-percent-wrap">
+              <div class="big-percent" id="bigPercent">0%</div>
+              <div class="risk-badge" id="riskBadge">Calculating…</div>
+            </div>
+            <!-- Animated progress bar -->
+            <div class="progress-col">
+              <div class="progress-label">Similarity Score</div>
+              <div class="progress-track">
+                <div class="progress-fill" id="progressFill" style="width:0%"></div>
+              </div>
+              <div class="progress-ticks">
+                <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+              </div>
+              <div class="result-stats" id="resultStats">
+                <!-- filled by JS -->
+              </div>
+            </div>
+            <!-- AI score widget -->
+            <div class="ai-score-wrap">
+              <div class="ai-score-label"><i class="fa-solid fa-robot"></i> AI Detection Score</div>
+              <div class="ai-score-value" id="aiScore">–</div>
+              <div class="ai-score-note">Simulated confidence indicator</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ........................................................
+           SIDE-BY-SIDE ALGORITHM RESULTS
+      ........................................................ -->
+      <section class="section">
+        <div class="section-label">
+          <i class="fa-solid fa-code-compare"></i> Step 2 — Algorithm Results
+        </div>
+        <div class="algo-results-grid">
+
+          <!-- KMP Card -->
+          <div class="glass-card algo-card kmp-card">
+            <div class="algo-card-header kmp-header">
+              <i class="fa-solid fa-layer-group"></i>
+              <span>KMP Algorithm</span>
+              <span class="algo-tag">Knuth–Morris–Pratt</span>
+            </div>
+            <div class="algo-metrics" id="kmpMetrics"><!-- filled by JS --></div>
+            <div class="algo-detail-row">
+              <div class="detail-label">Technique</div>
+              <div class="detail-val" id="kmpTechnique">Prefix-Suffix (LPS) Table</div>
+            </div>
+            <div class="algo-detail-row">
+              <div class="detail-label">Time Complexity</div>
+              <div class="detail-val code-val">O(n + m)</div>
+            </div>
+            <div class="algo-detail-row">
+              <div class="detail-label">Space Complexity</div>
+              <div class="detail-val code-val">O(m)</div>
+            </div>
+            <div class="algo-adv-lim">
+              <div class="adv-block">
+                <div class="adv-title"><i class="fa-solid fa-circle-check"></i> Advantages</div>
+                <ul>
+                  <li>No backtracking in text</li>
+                  <li>Linear time guaranteed</li>
+                  <li>Efficient for repetitive patterns</li>
+                </ul>
+              </div>
+              <div class="lim-block">
+                <div class="lim-title"><i class="fa-solid fa-circle-exclamation"></i> Limitations</div>
+                <ul>
+                  <li>Extra O(m) space for LPS</li>
+                  <li>Complex LPS construction</li>
+                  <li>Less intuitive than brute force</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rabin-Karp Card -->
+          <div class="glass-card algo-card rk-card">
+            <div class="algo-card-header rk-header">
+              <i class="fa-solid fa-hashtag"></i>
+              <span>Rabin-Karp Algorithm</span>
+              <span class="algo-tag">Rolling Hash</span>
+            </div>
+            <div class="algo-metrics" id="rkMetrics"><!-- filled by JS --></div>
+            <div class="algo-detail-row">
+              <div class="detail-label">Technique</div>
+              <div class="detail-val" id="rkTechnique">Polynomial Rolling Hash</div>
+            </div>
+            <div class="algo-detail-row">
+              <div class="detail-label">Time Complexity</div>
+              <div class="detail-val code-val">O(n + m) avg / O(nm) worst</div>
+            </div>
+            <div class="algo-detail-row">
+              <div class="detail-label">Space Complexity</div>
+              <div class="detail-val code-val">O(1)</div>
+            </div>
+            <div class="algo-adv-lim">
+              <div class="adv-block">
+                <div class="adv-title"><i class="fa-solid fa-circle-check"></i> Advantages</div>
+                <ul>
+                  <li>Supports multiple patterns</li>
+                  <li>Rolling hash is very fast</li>
+                  <li>Ideal for fingerprinting</li>
+                </ul>
+              </div>
+              <div class="lim-block">
+                <div class="lim-title"><i class="fa-solid fa-circle-exclamation"></i> Limitations</div>
+                <ul>
+                  <li>Hash collisions possible</li>
+                  <li>Worst case O(nm)</li>
+                  <li>Depends on hash quality</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ........................................................
+           COMPARISON TABLE
+      ........................................................ -->
+      <section class="section">
+        <div class="section-label">
+          <i class="fa-solid fa-table-list"></i> Step 3 — Head-to-Head Comparison
+        </div>
+        <div class="glass-card table-card">
+          <div class="table-responsive">
+            <table class="comparison-table">
+              <thead>
+                <tr>
+                  <th>Feature</th>
+                  <th><i class="fa-solid fa-layer-group"></i> KMP</th>
+                  <th><i class="fa-solid fa-hashtag"></i> Rabin-Karp</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Core Technique</td>
+                  <td>LPS (Failure Function)</td>
+                  <td>Polynomial Rolling Hash</td>
+                </tr>
+                <tr>
+                  <td>Preprocessing</td>
+                  <td>O(m) – build LPS array</td>
+                  <td>O(m) – compute initial hash</td>
+                </tr>
+                <tr>
+                  <td>Best Case</td>
+                  <td class="code-cell">O(n)</td>
+                  <td class="code-cell">O(n + m)</td>
+                </tr>
+                <tr>
+                  <td>Average Case</td>
+                  <td class="code-cell">O(n + m)</td>
+                  <td class="code-cell">O(n + m)</td>
+                </tr>
+                <tr>
+                  <td>Worst Case</td>
+                  <td class="code-cell">O(n + m)</td>
+                  <td class="code-cell">O(n · m)</td>
+                </tr>
+                <tr>
+                  <td>Space Usage</td>
+                  <td>O(m) extra</td>
+                  <td>O(1) extra</td>
+                </tr>
+                <tr>
+                  <td>Multiple Patterns</td>
+                  <td><span class="badge-no">One at a time</span></td>
+                  <td><span class="badge-yes">Supports multi-pattern</span></td>
+                </tr>
+                <tr>
+                  <td>Hash Collisions</td>
+                  <td><span class="badge-yes">Not applicable</span></td>
+                  <td><span class="badge-no">Possible</span></td>
+                </tr>
+                <tr>
+                  <td>Best Use Case</td>
+                  <td>Repeated substring patterns</td>
+                  <td>Document fingerprinting</td>
+                </tr>
+                <tr>
+                  <td>Used In</td>
+                  <td>Text editors, compilers</td>
+                  <td>Plagiarism tools, Git</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ........................................................
+           HIGHLIGHTED MATCHING VIEWER
+      ........................................................ -->
+      <section class="section">
+        <div class="section-label">
+          <i class="fa-solid fa-highlighter"></i> Step 4 — Matched Words Highlighted
+        </div>
+        <div class="input-grid">
+          <div class="glass-card doc-panel">
+            <div class="doc-header">
+              <span class="doc-badge doc-badge-1">Doc 1</span>
+              <h3>Document 1 – Highlighted</h3>
+            </div>
+            <div class="highlight-view" id="highlightDoc1"></div>
+          </div>
+          <div class="vs-divider">
+            <div class="vs-line"></div>
+            <span class="vs-label">↔</span>
+            <div class="vs-line"></div>
+          </div>
+          <div class="glass-card doc-panel">
+            <div class="doc-header">
+              <span class="doc-badge doc-badge-2">Doc 2</span>
+              <h3>Document 2 – Highlighted</h3>
+            </div>
+            <div class="highlight-view" id="highlightDoc2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ........................................................
+           ALGORITHM VISUALIZATIONS
+      ........................................................ -->
+      <section class="section">
+        <div class="section-label">
+          <i class="fa-solid fa-eye"></i> Step 5 — Algorithm Visualization
+        </div>
+
+        <!-- KMP Visualization -->
+        <div class="glass-card viz-card" style="margin-bottom: 1.5rem;">
+          <div class="viz-title kmp-title">
+            <i class="fa-solid fa-layer-group"></i> KMP – LPS Table &amp; Match Trace
+          </div>
+          <div class="viz-desc">
+            The LPS (Longest Proper Prefix which is also Suffix) array lets KMP skip characters
+            that have already been matched, avoiding redundant comparisons.
+          </div>
+          <div id="kmpVizContainer" class="viz-container"></div>
+        </div>
+
+        <!-- Rabin-Karp Visualization -->
+        <div class="glass-card viz-card">
+          <div class="viz-title rk-title">
+            <i class="fa-solid fa-hashtag"></i> Rabin-Karp – Rolling Hash Trace
+          </div>
+          <div class="viz-desc">
+            A rolling hash shifts the window by dropping the leftmost character's contribution
+            and adding the new rightmost character — O(1) per slide instead of rehashing from scratch.
+          </div>
+          <div id="rkVizContainer" class="viz-container"></div>
+        </div>
+      </section>
+
+      <!-- ........................................................
+           EXPORT REPORT BUTTON
+      ........................................................ -->
+      <section class="section" style="text-align:center;">
+        <button class="btn btn-export" id="btnExport">
+          <i class="fa-solid fa-file-arrow-down"></i> Export Report (TXT)
+        </button>
+      </section>
+
+    </div><!-- end #resultsArea -->
+
+    <!-- ----------------------------------------------------------
+         EDUCATIONAL PANEL (always visible, collapsible)
+    ---------------------------------------------------------- -->
+    <section class="section">
+      <div class="section-label">
+        <i class="fa-solid fa-book-open"></i> Learn — How It Works
+      </div>
+      <div class="glass-card edu-card">
+        <button class="edu-toggle" id="eduToggle">
+          <span>Expand Educational Panel</span>
+          <i class="fa-solid fa-chevron-down edu-arrow" id="eduArrow"></i>
+        </button>
+        <div class="edu-content" id="eduContent">
+
+          <div class="edu-grid">
+
+            <div class="edu-block">
+              <h4><i class="fa-solid fa-shield-halved"></i> What is Plagiarism Detection?</h4>
+              <p>
+                Plagiarism detection is the process of identifying text that has been copied—fully or
+                partially—from another source without proper attribution. Modern systems tokenise
+                documents into words or n-grams, then search for matching patterns using efficient
+                string-matching algorithms.
+              </p>
+            </div>
+
+            <div class="edu-block">
+              <h4><i class="fa-solid fa-magnifying-glass"></i> Why String Matching?</h4>
+              <p>
+                A naive character-by-character comparison is O(n×m). For large documents this is
+                unacceptably slow. Algorithms like KMP and Rabin-Karp reduce this to near-linear time
+                by exploiting structure in the pattern or by using hash fingerprints.
+              </p>
+            </div>
+
+            <div class="edu-block">
+              <h4><i class="fa-solid fa-layer-group"></i> Knuth–Morris–Pratt (KMP)</h4>
+              <p>
+                KMP pre-processes the search pattern to build an LPS (Longest Proper Prefix that is
+                also a Suffix) array. When a mismatch occurs during searching, the LPS array tells
+                the algorithm exactly how far back to jump in the <em>pattern</em>—the text pointer
+                never moves backward. This guarantees O(n+m) worst-case time.
+              </p>
+            </div>
+
+            <div class="edu-block">
+              <h4><i class="fa-solid fa-hashtag"></i> Rabin-Karp &amp; Rolling Hash</h4>
+              <p>
+                Rabin-Karp assigns a numeric <em>hash</em> to each window of the text of the same
+                length as the pattern. Instead of recomputing the hash from scratch at each step
+                (which would be O(m)), it <em>rolls</em> the hash—subtracting the leaving character
+                and adding the entering character in O(1). Only when hashes match does it verify
+                character-by-character, making it fast in practice.
+              </p>
+            </div>
+
+            <div class="edu-block">
+              <h4><i class="fa-solid fa-triangle-exclamation"></i> Hash Collisions</h4>
+              <p>
+                A hash collision happens when two different strings produce the same hash value.
+                Rabin-Karp handles this by performing a full character comparison whenever hashes
+                match—this is called a <em>spurious hit</em>. A good prime modulus keeps collisions
+                rare in practice.
+              </p>
+            </div>
+
+            <div class="edu-block">
+              <h4><i class="fa-solid fa-arrows-left-right"></i> LPS Table Explained</h4>
+              <p>
+                For a pattern like <code>ABABC</code>, the LPS array is <code>[0,0,1,2,0]</code>.
+                After a mismatch at position 4, KMP jumps to position 2 (the LPS value) instead of
+                restarting from 0—saving two comparisons. This prefix-suffix overlap is the key
+                insight of KMP.
+              </p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ----------------------------------------------------------
+         REAL-WORLD APPLICATIONS SECTION
+    ---------------------------------------------------------- -->
+    <section class="section">
+      <div class="section-label">
+        <i class="fa-solid fa-globe"></i> Real-World Applications
+      </div>
+      <div class="realworld-grid">
+
+        <div class="glass-card rw-card">
+          <div class="rw-icon" style="color:#f59e0b;"><i class="fa-solid fa-graduation-cap"></i></div>
+          <h4>Academic Plagiarism</h4>
+          <p>Tools like <strong>Turnitin</strong> and <strong>iThenticate</strong> compare submitted
+          essays against billions of documents using rolling-hash fingerprinting.</p>
+        </div>
+
+        <div class="glass-card rw-card">
+          <div class="rw-icon" style="color:#10b981;"><i class="fa-solid fa-code"></i></div>
+          <h4>Code Plagiarism</h4>
+          <p><strong>MOSS</strong> (Measure of Software Similarity) detects copied source code in
+          programming assignments using document fingerprinting similar to Rabin-Karp.</p>
+        </div>
+
+        <div class="glass-card rw-card">
+          <div class="rw-icon" style="color:#6366f1;"><i class="fa-solid fa-magnifying-glass"></i></div>
+          <h4>Search Engines</h4>
+          <p>Search engines use substring search to match query terms inside billions of indexed
+          pages in milliseconds—KMP-style pattern matching is a core component.</p>
+        </div>
+
+        <div class="glass-card rw-card">
+          <div class="rw-icon" style="color:#ec4899;"><i class="fa-solid fa-spell-check"></i></div>
+          <h4>Grammar &amp; Writing Tools</h4>
+          <p><strong>Grammarly</strong> uses string matching to detect duplicate phrases, redundant
+          sentences, and stylistic inconsistencies in real time.</p>
+        </div>
+
+        <div class="glass-card rw-card">
+          <div class="rw-icon" style="color:#14b8a6;"><i class="fa-brands fa-git-alt"></i></div>
+          <h4>Version Control</h4>
+          <p><strong>Git</strong>'s diff engine uses Myers diff (built on string matching) to find
+          the longest common subsequence between file versions.</p>
+        </div>
+
+        <div class="glass-card rw-card">
+          <div class="rw-icon" style="color:#f97316;"><i class="fa-solid fa-shield-virus"></i></div>
+          <h4>Antivirus / Malware Detection</h4>
+          <p>Signature-based antivirus scanners use KMP to scan file byte-streams for known malware
+          signatures at near-linear speed.</p>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer class="site-footer">
+    <div class="footer-content">
+      <p class="footer-main">
+        DAA Real-World Application Demo – Plagiarism Detection using String Matching Algorithms
+      </p>
+      <p class="footer-sub">
+        Knuth–Morris–Pratt &nbsp;|&nbsp; Rabin-Karp &nbsp;|&nbsp; Design &amp; Analysis of Algorithms &nbsp;|&nbsp; 2026
+      </p>
+    </div>
+  </footer>
+
+  <!-- JS goes last so the DOM is ready -->
+  <script src="script.js"></script>
+</body>
+</html>
