@@ -14,10 +14,34 @@
    SECTION 1 – DEMO TEXT & SAMPLE INPUTS
    ================================================================ */
 
-// Pre-loaded sample texts for the demo button
-const DEMO_DOC1 = `Machine learning is a subset of artificial intelligence that enables computers to learn from data and improve their performance over time without being explicitly programmed. It uses statistical techniques to allow systems to identify patterns, make decisions, and predict outcomes from large datasets. Common applications include image recognition, natural language processing, recommendation systems, and fraud detection. Deep learning, a subset of machine learning, uses neural networks with many layers to solve complex problems that were previously unsolvable.`;
-
-const DEMO_DOC2 = `Machine learning is a branch of artificial intelligence that allows computers to learn from data and improve automatically through experience. Statistical methods are used to enable these systems to recognize patterns, make predictions, and take decisions based on large volumes of data. Its real-world uses span image recognition, speech processing, recommendation engines, and detecting fraudulent activities. Deep learning uses multi-layered neural networks to tackle complex tasks that traditional algorithms could not handle effectively.`;
+// Pre-loaded demo scenarios for the dropdown
+const DEMOS = [
+  {
+    label: 'ML Paraphrase — High Similarity',
+    doc1: `Machine learning is a subset of artificial intelligence that enables computers to learn from data and improve their performance over time without being explicitly programmed. It uses statistical techniques to allow systems to identify patterns, make decisions, and predict outcomes from large datasets. Common applications include image recognition, natural language processing, recommendation systems, and fraud detection. Deep learning, a subset of machine learning, uses neural networks with many layers to solve complex problems that were previously unsolvable.`,
+    doc2: `Machine learning is a branch of artificial intelligence that allows computers to learn from data and improve automatically through experience. Statistical methods are used to enable these systems to recognize patterns, make predictions, and take decisions based on large volumes of data. Its real-world uses span image recognition, speech processing, recommendation engines, and detecting fraudulent activities. Deep learning uses multi-layered neural networks to tackle complex tasks that traditional algorithms could not handle effectively.`,
+  },
+  {
+    label: 'Exact Copy — 100% Match',
+    doc1: `The quick brown fox jumps over the lazy dog. This classic sentence contains every letter of the English alphabet and has been used for centuries as a typing test. Programmers and typographers alike rely on pangrams to display fonts and verify keyboard layouts. The sentence is short but remarkably efficient, packing all twenty-six letters into just nine words.`,
+    doc2: `The quick brown fox jumps over the lazy dog. This classic sentence contains every letter of the English alphabet and has been used for centuries as a typing test. Programmers and typographers alike rely on pangrams to display fonts and verify keyboard layouts. The sentence is short but remarkably efficient, packing all twenty-six letters into just nine words.`,
+  },
+  {
+    label: 'Climate vs Cooking — Low Similarity',
+    doc1: `Climate change refers to long-term shifts in global temperatures and weather patterns. While some natural fluctuations occur, scientific evidence shows that human activities — particularly the burning of fossil fuels — have significantly accelerated global warming since the mid-twentieth century. Rising greenhouse gas concentrations trap heat in the atmosphere, causing glaciers to melt, sea levels to rise, and extreme weather events to become more frequent. Governments and international organisations are working to reduce carbon emissions and transition to renewable energy sources.`,
+    doc2: `Baking bread at home requires just four ingredients: flour, water, yeast, and salt. The fermentation process is key — yeast consumes sugars in the flour and produces carbon dioxide, which causes the dough to rise and creates a light, airy texture inside the loaf. Kneading develops the gluten network that gives bread its chewy structure. After shaping, the dough must proof a second time before being baked at high temperature until a golden crust forms. The result is far superior to any store-bought alternative.`,
+  },
+  {
+    label: 'History Essay — Medium Similarity',
+    doc1: `The First World War, which lasted from 1914 to 1918, was one of the deadliest conflicts in human history. It began after the assassination of Archduke Franz Ferdinand of Austria-Hungary in Sarajevo, triggering a chain of alliances that drew the major European powers into war. The introduction of trench warfare on the Western Front led to years of brutal stalemate. New weapons such as poison gas, tanks, and aircraft transformed the nature of combat. The war ended with the signing of the Armistice on November 11, 1918, and the subsequent Treaty of Versailles reshaped the political map of Europe.`,
+    doc2: `World War One lasted between 1914 and 1918 and remains among the most devastating wars ever fought. The conflict was sparked by the assassination of Archduke Franz Ferdinand in Sarajevo, which activated a web of European alliances and pulled nations into battle. On the Western Front, armies dug extensive trench systems, resulting in a prolonged and bloody stalemate. Modern military technology — including chemical weapons, armoured tanks, and combat aircraft — changed warfare dramatically. The war concluded with an Armistice signed in November 1918, and the Treaty of Versailles that followed redrew the borders of Europe.`,
+  },
+  {
+    label: 'Sorting Algorithms — Medium Similarity',
+    doc1: `Bubble sort is one of the simplest sorting algorithms. It repeatedly steps through the list, compares adjacent elements, and swaps them if they are in the wrong order. The process continues until the list is fully sorted. Although easy to understand and implement, bubble sort is inefficient for large datasets because its average and worst-case time complexity is O(n squared). Merge sort, by contrast, is a divide-and-conquer algorithm that splits the array in half, recursively sorts each half, and then merges the sorted halves back together. Its time complexity is O(n log n) in all cases, making it far more practical for large inputs.`,
+    doc2: `Insertion sort builds the final sorted array one item at a time. It picks each element from the unsorted portion and places it in the correct position within the already-sorted portion, shifting larger elements one step to the right. Like bubble sort, insertion sort has a worst-case time complexity of O(n squared), but it performs well on small or nearly sorted datasets. Quick sort is another divide-and-conquer algorithm that selects a pivot element and partitions the array into elements smaller and larger than the pivot, then recursively sorts each partition. Its average time complexity is O(n log n), similar to merge sort, but it sorts in place and generally runs faster in practice.`,
+  },
+];
 
 /* ================================================================
    SECTION 2 – UTILITY FUNCTIONS
@@ -777,10 +801,12 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('doc1').addEventListener('input', () => updateWordCount('doc1', 'wc1'));
   document.getElementById('doc2').addEventListener('input', () => updateWordCount('doc2', 'wc2'));
 
-  // Load demo text
+  // Load selected demo text
   document.getElementById('btnDemo').addEventListener('click', () => {
-    document.getElementById('doc1').value = DEMO_DOC1;
-    document.getElementById('doc2').value = DEMO_DOC2;
+    const idx  = parseInt(document.getElementById('demoSelect').value, 10);
+    const demo = DEMOS[idx] || DEMOS[0];
+    document.getElementById('doc1').value = demo.doc1;
+    document.getElementById('doc2').value = demo.doc2;
     updateWordCount('doc1', 'wc1');
     updateWordCount('doc2', 'wc2');
   });

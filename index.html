@@ -93,8 +93,15 @@
 
       <!-- Action buttons below the text areas -->
       <div class="btn-row">
+        <select class="demo-select" id="demoSelect" aria-label="Select demo scenario">
+          <option value="0">Demo 1 — ML Paraphrase (High Similarity)</option>
+          <option value="1">Demo 2 — Exact Copy (100%)</option>
+          <option value="2">Demo 3 — Climate vs Cooking (Low Similarity)</option>
+          <option value="3">Demo 4 — History Essay (Medium Similarity)</option>
+          <option value="4">Demo 5 — Sorting Algorithms (Medium Similarity)</option>
+        </select>
         <button class="btn btn-secondary" id="btnDemo">
-          <i class="fa-solid fa-wand-magic-sparkles"></i> Load Demo Text
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Load
         </button>
         <button class="btn btn-danger" id="btnClear">
           <i class="fa-solid fa-trash-can"></i> Clear All
